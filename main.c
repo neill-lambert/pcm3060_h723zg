@@ -17,6 +17,7 @@ int main(void) {
     /* System initialization */
     SystemClock_Config();
 
+    //uint32_t sai_clk = LL_RCC_GetSAIClockFreq(LL_RCC_SAI1_CLKSOURCE);
     MX_GPIO_Init();
     MX_DMA_Init();
     MX_SPI1_Init();
@@ -71,7 +72,7 @@ static void MX_SAI1_Init(void) {
 
     // CR2: FIFO Threshold, MCLK Divider
     SAI1_Block_A->CR2 = (0 << SAI_xCR2_FTH_Pos) | // 0: Empty
-                        (8 << 20); // MCKDIV = 8 (Pos is 20)
+                        (4 << 20); // MCKDIV = 4 (for 96kHz with 98.304MHz SAI_CLK)
 
     // FRCR: Frame length = 64 (2 slots * 32 bits), Active frame length = 32 (FS high for 32 bits)
     SAI1_Block_A->FRCR = ((64 - 1) << SAI_xFRCR_FRL_Pos) | 
@@ -184,14 +185,53 @@ static void MX_GPIO_Init(void) {
 }
 
 void SystemClock_Config(void) {
-    /* Minimal clock config - assumes startup set up some basics */
     LL_FLASH_SetLatency(LL_FLASH_LATENCY_4);
     while(LL_FLASH_GetLatency() != LL_FLASH_LATENCY_4);
 
     LL_PWR_SetRegulVoltageScaling(LL_PWR_REGU_VOLTAGE_SCALE0);
     while (LL_PWR_IsActiveFlag_VOS() == 0);
 
-    /* HSI, PLL etc. configuration would go here for 550MHz */
+    /* Enable HSE */
+    LL_RCC_HSE_Enable();
+    while(LL_RCC_HSE_IsReady() != 1);
+
+    /* PLL1 Configuration for System Clock and 98.304MHz PLL1Q */
+    /* HSE = 25MHz. 
+       M = 5 -> 5MHz input to PLL. 
+       N = 98.304 -> VCO = 5 * 98.304 = 491.52 MHz. 
+       P = 1 -> CPU = 491.52 MHz (H723 limit is 550MHz). 
+       Q = 5 -> PLL1Q = 491.52 / 5 = 98.304 MHz. 
+       FRACN = 0.304 * 8192 = 2490.
+    */
+    LL_RCC_PLL_SetSource(LL_RCC_PLLSOURCE_HSE);
+    
+    LL_RCC_PLL1_SetM(5);
+    LL_RCC_PLL1_SetN(98);
+    LL_RCC_PLL1_SetFRACN(2490);
+    LL_RCC_PLL1FRACN_Enable();
+    
+    LL_RCC_PLL1_SetP(1);
+    LL_RCC_PLL1_SetQ(5);
+    LL_RCC_PLL1_SetR(2);
+    
+    LL_RCC_PLL1_SetVCOInputRange(LL_RCC_PLLINPUTRANGE_2_4);
+    LL_RCC_PLL1_SetVCOOutputRange(LL_RCC_PLLVCORANGE_WIDE);
+    
+    LL_RCC_PLL1_Enable();
+    while(LL_RCC_PLL1_IsReady() != 1);
+    
+    LL_RCC_PLL1P_Enable();
+    LL_RCC_PLL1Q_Enable();
+
+    /* Set Sysclk to PLL1P */
+    LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL1);
+    while(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_PLL1);
+
+    LL_RCC_SetAHBPrescaler(LL_RCC_AHB_DIV_2);
+    LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_2);
+    LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_2);
+    LL_RCC_SetAPB3Prescaler(LL_RCC_APB3_DIV_2);
+    LL_RCC_SetAPB4Prescaler(LL_RCC_APB4_DIV_2);
 }
 
 void Error_Handler(void) {

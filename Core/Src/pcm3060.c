@@ -29,8 +29,8 @@ void PCM3060_Init(SPI_TypeDef *SPIx) {
     PCM3060_WriteReg(SPIx, PCM3060_REG_MRST_ADPS, 0x00);
     LL_mDelay(10); 
 
-    // Release Reset
-    PCM3060_WriteReg(SPIx, PCM3060_REG_MRST_ADPS, 0xC0); 
+    // Release Reset and set Dual Speed mode (ADPS/DAPS = 01)
+    PCM3060_WriteReg(SPIx, PCM3060_REG_MRST_ADPS, 0xD2); 
 
     // Configure DAC Control 1: I2S format, 24-bit
     PCM3060_WriteReg(SPIx, PCM3060_REG_DAC_CTRL1, 0x01); 
