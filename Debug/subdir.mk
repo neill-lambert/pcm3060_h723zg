@@ -1,31 +1,27 @@
 ################################################################################
 # Automatically-generated file. Do not edit!
+# Toolchain: GNU Tools for STM32 (13.3.rel1)
 ################################################################################
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
 ../main.c 
 
-C_DEPS += \
-./main.d 
-
 OBJS += \
 ./main.o 
 
+C_DEPS += \
+./main.d 
+
 
 # Each subdirectory must supply rules for building sources it contributes
-%.o: ../%.c subdir.mk
-	@echo 'Building file: $<'
-	@echo 'Invoking: Cross GCC Compiler'
-	gcc -I"/home/neill-lambert/Documents/github/pcm3060_h723zg/Core/Inc" -I"/home/neill-lambert/Documents/github/pcm3060_h723zg/Drivers/CMSIS/Include" -I"/home/neill-lambert/Documents/github/pcm3060_h723zg/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"/home/neill-lambert/Documents/github/pcm3060_h723zg/Drivers/STM32H7xx_HAL_Driver/Inc" -I"/home/neill-lambert/Documents/github/pcm3060_h723zg/Drivers/STM32H7xx_HAL_Driver/Inc/Legacy" -O0 -g3 -Wall -c -fmessage-length=0 -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -o "$@" "$<"
-	@echo 'Finished building: $<'
-	@echo ' '
-
+%.o %.su %.cyclo: ../%.c subdir.mk
+	$(error unable to generate command line)
 
 clean: clean--2e-
 
 clean--2e-:
-	-$(RM) ./main.d ./main.o
+	-$(RM) ./main.cyclo ./main.d ./main.o ./main.su
 
 .PHONY: clean--2e-
 

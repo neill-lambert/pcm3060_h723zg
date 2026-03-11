@@ -1,0 +1,6 @@
+"./Core/Src/pcm3060.o"
+"./Core/Src/startup_stm32h723xx.o"
+"./Core/Src/stm32h7xx_it.o"
+"./Core/Src/system_stm32h7xx.o"
+"./Drivers/CMSIS/Device/ST/STM32H7xx/Source/Templates/system_stm32h7xx.o"
+"./main.o"
